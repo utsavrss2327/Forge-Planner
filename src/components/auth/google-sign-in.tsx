@@ -9,9 +9,18 @@ export function GoogleSignIn({ destination = "/dashboard", label = "Continue wit
     setBusy(true); setError("");
     try {
       const result = await googleSignInAction(destination);
-      if (result.error) { setError(result.error); setBusy(false); }
-      else if (result.url) window.location.assign(result.url);
-    } catch { setError("Unable to start Google sign-in. Please retry."); setBusy(false); }
+      if (result?.error) { setError(result.error); setBusy(false); }
+      else if (result?.url) window.location.assign(result.url);
+      else { setError("Unable to start Google sign-in. Please refresh the page and retry."); setBusy(false); }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "";
+      if (message.includes("Failed to find Server Action")) {
+        window.location.reload();
+        return;
+      }
+      setError("Unable to start Google sign-in. Please refresh the page and retry.");
+      setBusy(false);
+    }
   }
   return <div className="space-y-3">
     <Button type="button" variant="outline" onClick={signIn} disabled={busy} className="w-full bg-white text-zinc-900 hover:bg-zinc-100">
